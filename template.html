@@ -1,0 +1,924 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Retail Pulse · Продажи и возврат покупателей</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #142e33;
+        background: #f4f6f5;
+        font:
+          15px/1.45 "Segoe UI",
+          Arial,
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+        --green: #00695d;
+        --ink: #142e33;
+        --muted: #516668;
+        --line: #dae3e1;
+        --warm: #aa412f;
+      }
+      main {
+        width: min(1200px, 93%);
+        margin: 0 auto 30px;
+      }
+      header,
+      .row,
+      .filters,
+      .tabs,
+      .brand,
+      footer,
+      .pair {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      header {
+        height: 66px;
+        border-bottom: 1px solid #d5dfdc;
+        background: white;
+      }
+      header > div {
+        width: min(1200px, 93%);
+        margin: auto;
+      }
+      .brand {
+        justify-content: flex-start;
+        font-weight: 700;
+        font-size: 20px;
+        letter-spacing: -0.7px;
+      }
+      .brand svg {
+        border-radius: 8px;
+      }
+      strong,
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(28px, 3vw, 38px);
+        letter-spacing: -1.3px;
+        line-height: 1.2;
+      }
+      h2 {
+        font-size: 19px;
+        letter-spacing: -0.45px;
+      }
+      small,
+      .hint,
+      footer,
+      summary,
+      p,
+      .sub {
+        color: var(--muted);
+        font-size: 13px;
+      }
+      label {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+        display: grid;
+        gap: 5px;
+      }
+      button,
+      select,
+      .download {
+        font: inherit;
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        cursor: pointer;
+        background: white;
+        padding: 9px 13px;
+        color: var(--ink);
+      }
+      select {
+        min-width: 170px;
+        font-size: 14px;
+        font-weight: 500;
+        max-width: 100%;
+      }
+      button:focus-visible,
+      select:focus-visible,
+      a:focus-visible,
+      button:hover {
+        outline: 2px solid #068f80;
+        outline-offset: 1px;
+      }
+      .intro {
+        margin: 24px 0 19px;
+      }
+      .intro p {
+        font-size: 14px;
+        margin-top: 6px;
+      }
+      .download {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        text-decoration: none;
+        color: var(--green);
+        font-weight: 600;
+      }
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 13px;
+      }
+      .kpi,
+      section,
+      details {
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        background: white;
+        min-width: 0;
+      }
+      .kpi {
+        text-align: left;
+        padding: 17px 19px;
+        position: relative;
+      }
+      .kpi.active {
+        background: #063f3b;
+        border-color: #063f3b;
+        color: white;
+      }
+      .kpi span {
+        display: block;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .kpi.active span,
+      .kpi.active small {
+        color: #d0e7e2;
+      }
+      .kpi b {
+        display: block;
+        font-size: clamp(22px, 2.4vw, 32px);
+        letter-spacing: -1.1px;
+        line-height: 1.5;
+      }
+      .kpi em {
+        font-size: 12px;
+        font-style: normal;
+        padding: 3px 6px;
+        font-weight: 650;
+        border-radius: 4px;
+        margin-right: 5px;
+      }
+      .kpi small {
+        font-size: 12px;
+      }
+      .up {
+        background: #ddf6e8;
+        color: #00604f;
+      }
+      .down {
+        color: #9e301e;
+        background: #ffe8df;
+      }
+      .active .up {
+        background: #9befc1;
+        color: #063f3b;
+      }
+      .active .down {
+        background: #ffc9b1;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 1.85fr 1fr;
+        gap: 13px;
+        margin: 14px 0;
+      }
+      section {
+        padding: 20px 21px;
+      }
+      section p {
+        margin-top: 4px;
+      }
+      .tabs {
+        gap: 0;
+        border-radius: 8px;
+        background: #edf3f1;
+        padding: 3px;
+      }
+      .tabs button {
+        border: 0;
+        background: transparent;
+        padding: 5px 11px;
+        font-size: 13px;
+        border-radius: 6px;
+      }
+      .tabs .active {
+        color: var(--green);
+        background: white;
+        box-shadow: 0 1px 3px #18352d21;
+        font-weight: 600;
+      }
+      #graph {
+        margin: 9px 0 0;
+        position: relative;
+      }
+      #graph svg {
+        width: 100%;
+        height: auto;
+        display: block;
+        overflow: visible;
+      }
+      #graph g.focusable {
+        cursor: pointer;
+        outline: none;
+      }
+      #graph g.focusable:hover .stem,
+      #graph g.focusable:focus .stem {
+        opacity: 0.42;
+      }
+      #tip {
+        height: 22px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--green);
+        margin: 4px 0 0;
+      }
+      #rank {
+        margin-top: 19px;
+        display: grid;
+        gap: 16px;
+      }
+      .product {
+        font-size: 13px;
+        min-width: 0;
+      }
+      .pair {
+        flex-wrap: nowrap;
+        gap: 8px;
+      }
+      .pair span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        min-width: 0;
+      }
+      .pair b {
+        white-space: nowrap;
+      }
+      .rail {
+        margin-top: 6px;
+        border-radius: 5px;
+        height: 7px;
+        background: #ecf0ee;
+        overflow: hidden;
+      }
+      .rail i {
+        display: block;
+        background: #12a48d;
+        border-radius: 5px;
+        height: 100%;
+      }
+      .product:first-child i {
+        background: #00695d;
+      }
+      .annotation {
+        border-left: 3px solid #0da088;
+        padding: 4px 0 4px 13px;
+        color: #29474a;
+        font-size: 14px;
+        min-height: 26px;
+        margin: 0 0 15px;
+      }
+      #cohort {
+        overflow-x: auto;
+        margin-top: 12px;
+      }
+      table {
+        width: 100%;
+        min-width: 750px;
+        border-spacing: 4px 4px;
+        table-layout: fixed;
+        font-size: 12px;
+        text-align: center;
+      }
+      th {
+        font-weight: 550;
+        color: var(--muted);
+        height: 22px;
+      }
+      th:first-child {
+        width: 94px;
+        text-align: left;
+      }
+      th:nth-child(2) {
+        width: 66px;
+      }
+      td {
+        height: 28px;
+        border-radius: 4px;
+      }
+      td.empty {
+        background: #f4f6f5;
+      }
+      tr.chosen th {
+        color: #00695d;
+        font-weight: 750;
+      }
+      tr.chosen td:first-of-type {
+        box-shadow: inset 0 0 0 1.5px #07987e;
+      }
+      #cohortTip {
+        font-size: 13px;
+        color: #315653;
+        margin: 6px 0 0;
+        min-height: 20px;
+      }
+      .scale {
+        font-size: 12px;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      .scale i {
+        height: 10px;
+        width: 92px;
+        border-radius: 3px;
+        background: linear-gradient(90deg, #eef8f3, #00695d);
+      }
+      details {
+        padding: 16px 21px;
+        margin: 14px 0;
+      }
+      summary {
+        cursor: pointer;
+        font-weight: 650;
+        color: #234342;
+      }
+      details p {
+        max-width: 1000px;
+        margin-top: 9px;
+      }
+      a {
+        color: var(--green);
+      }
+      footer {
+        font-size: 12px;
+        margin: 19px 0;
+      }
+      @media (max-width: 980px) {
+        .cards {
+          grid-template-columns: 1fr 1fr;
+        }
+        .layout {
+          grid-template-columns: 1fr;
+        }
+        .intro {
+          gap: 16px;
+        }
+        .kpi b {
+          font-size: 26px;
+        }
+        #rank {
+          gap: 11px;
+        }
+      }
+      @media (max-width: 600px) {
+        .filters {
+          width: 100%;
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 7px;
+        }
+        .intro {
+          margin-top: 18px;
+        }
+        label,
+        select {
+          min-width: 0;
+          width: 100%;
+        }
+        .kpi {
+          padding: 12px 10px;
+        }
+        .kpi b {
+          font-size: clamp(17px, 5.1vw, 24px);
+          letter-spacing: -0.5px;
+        }
+        .kpi span,
+        .kpi small,
+        .kpi em {
+          font-size: 11px;
+        }
+        .kpi small {
+          display: block;
+          margin-top: 4px;
+        }
+        .cards {
+          gap: 7px;
+        }
+        section {
+          padding: 15px 11px;
+        }
+        h2 {
+          font-size: 18px;
+        }
+        .tabs button {
+          font-size: 12px;
+        }
+        .brand {
+          font-size: 17px;
+        }
+        header {
+          height: 56px;
+        }
+        .row {
+          gap: 9px;
+        }
+        .desktop {
+          display: none;
+        }
+        .annotation {
+          font-size: 13px;
+        }
+        .pair {
+          font-size: 12px;
+        }
+        #tip {
+          font-size: 12px;
+        }
+        #graph {
+          min-height: 185px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="row">
+        <div class="brand">
+          <svg width="33" height="33" viewBox="0 0 34 34" aria-hidden="true">
+            <rect width="34" height="34" fill="#063f3b" />
+            <path d="M7 24V15M14 24V8M21 24V13M28 24V5" stroke="#90eed1" stroke-width="3.5" /></svg
+          >Retail Pulse
+        </div>
+        <a id="export" class="download" download="sales.csv"
+          ><svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            stroke="currentColor"
+            stroke-width="1.5"
+            fill="none"
+          >
+            <path d="M8 1v9M4 6l4 4 4-4M2 10v4h12v-4" /></svg
+          >Выгрузить CSV</a
+        >
+      </div>
+    </header>
+    <main>
+      <div class="row intro">
+        <div>
+          <h1>Продажи интернет-магазина</h1>
+          <p>Декабрь 2010 — ноябрь 2011 · Суммы в фунтах стерлингов</p>
+        </div>
+        <div class="filters">
+          <label>Рынок<select id="market"></select></label
+          ><label>Отчётный месяц<select id="month"></select></label>
+        </div>
+      </div>
+      <div id="kpis" class="cards" aria-label="Выберите метрику для графика"></div>
+      <div class="layout">
+        <section>
+          <div class="row">
+            <h2 id="chartTitle"></h2>
+            <div class="tabs">
+              <button class="active" id="monthly">По месяцам</button><button id="daily">По дням</button>
+            </div>
+          </div>
+          <p id="subtitle"></p>
+          <div id="graph"></div>
+          <div id="tip" aria-live="polite"></div>
+        </section>
+        <section>
+          <h2>Пять лидеров по выручке</h2>
+          <p id="rankTitle"></p>
+          <div id="rank"></div>
+        </section>
+      </div>
+      <p class="annotation" id="annotation"></p>
+      <section>
+        <div class="row">
+          <h2>Какая доля покупателей вернулась</h2>
+          <div class="scale">0% <i></i>50% и выше</div>
+        </div>
+        <p>
+          Строка объединяет покупателей по месяцу первой покупки в данных. М+1 — следующий календарный
+          месяц. Выбери ячейку, чтобы увидеть число покупателей.
+        </p>
+        <div id="cohort"></div>
+        <div id="cohortTip" aria-live="polite"></div>
+      </section>
+      <details>
+        <summary>Как посчитаны показатели и что попало в выборку</summary>
+        <p>
+          Выручка здесь равна сумме продаж за вычетом отмен по дате документа. Поэтому отдельный день или
+          месяц может уйти в минус. Доля отмен — их сумма относительно продаж до вычета. Если продажи
+          равны нулю, доля и средний чек не определены.
+        </p>
+        <p>
+          Заказ — уникальный номер счёта с продажей. Средний чек равен продажам до вычета отмен, делённым
+          на число заказов. В расчёт попадают товары, чей код начинается с пяти цифр. Это приближённый
+          способ убрать доставку, комиссии и служебные строки. Строки с нулевой стоимостью исключены.
+          Одинаковые позиции в счёте сохранены.
+        </p>
+        <p>
+          В когортах учитываются только известные покупатели с положительной покупкой. Сначала выбирается
+          рынок, затем для каждого покупателя определяется месяц первой покупки в пределах года
+          наблюдения. Название «первая покупка» не означает, что клиент раньше не покупал в магазине.
+          Серые ячейки показывают периоды за границей данных либо пустые когорты.
+        </p>
+        <p>
+          Декабрь 2011 года не включён, так как в нём всего девять дней. На графике по дням ноль означает
+          отсутствие оборота в выгрузке. Файл CSV содержит месячные итоги выбранного рынка за весь год.
+        </p>
+      </details>
+      <footer>
+        <span
+          >Источник ·
+          <a href="https://archive.ics.uci.edu/dataset/352/online+retail">D. Chen, UCI Online Retail</a>
+          · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></span
+        ><a href="https://github.com/orb1tka/retail-pulse">Python и SQL на GitHub</a>
+      </footer>
+    </main>
+    <script>
+      const data = __RETAIL__;
+      const $ = (id) => document.getElementById(id);
+      const market = $("market"),
+        month = $("month");
+      const periods = [...new Set(data.monthly.map((r) => r.month))].sort();
+      const markets = [...new Set(data.monthly.map((r) => r.market))].sort();
+      const names = ["янв", "фев", "мар", "апр", "май", "июн", "июл", "авг", "сен", "окт", "ноя", "дек"];
+      const dateLabel = (m) => names[+m.slice(5, 7) - 1] + " " + m.slice(0, 4);
+      const number = (n, d = 0) =>
+        n.toLocaleString("ru-RU", { minimumFractionDigits: d, maximumFractionDigits: d });
+      const money = (n, d = 0) => (n < 0 ? "−" : "") + "£" + number(Math.abs(n) / 100, d);
+      const metrics = [
+        { title: "Выручка", key: "net", get: (r) => r.net, fmt: (v) => money(v) },
+        { title: "Заказы", key: "orders", get: (r) => r.orders, fmt: (v) => number(v) },
+        {
+          title: "Средний чек",
+          key: "basket",
+          get: (r) => (r.orders ? r.gross / r.orders : null),
+          fmt: (v) => money(v, 2),
+        },
+        {
+          title: "Доля отмен",
+          key: "returns",
+          get: (r) => (r.gross ? (r.credits / r.gross) * 100 : null),
+          fmt: (v) => number(v, 1) + "%",
+        },
+      ];
+      let metric = 0,
+        mode = "monthly",
+        exportURL;
+      const value = (n) => (n === null ? "—" : metrics[metric].fmt(n));
+      const blank = { net: 0, orders: 0, gross: 0, credits: 0, buyers: 0, anonymous: 0 };
+      for (const name of markets) market.add(new Option(name === "All" ? "Все страны" : name, name));
+      for (const m of periods) month.add(new Option(dateLabel(m), m));
+      month.value = periods.at(-1);
+      function series() {
+        const rows = data.monthly.filter((r) => r.market === market.value);
+        return periods.map((m) => ({ ...blank, month: m, ...rows.find((r) => r.month === m) }));
+      }
+      function drawCards(rows, i) {
+        $("kpis").replaceChildren();
+        metrics.forEach(({ title, get, fmt }, j) => {
+          const current = get(rows[i]),
+            prev = i ? get(rows[i - 1]) : null;
+          const change =
+            prev === null || current === null
+              ? null
+              : j === 3
+                ? current - prev
+                : prev > 0
+                  ? (current / prev - 1) * 100
+                  : null;
+          const card = document.createElement("button");
+          card.className = "kpi" + (metric === j ? " active" : "");
+          card.setAttribute("aria-pressed", j === metric);
+          const delta =
+            change === null
+              ? ""
+              : '<em class="' +
+                ((j === 3 ? -1 : 1) * change >= 0 ? "up" : "down") +
+                '">' +
+                (change > 0 ? "+" : "") +
+                number(change, 1) +
+                (j === 3 ? " п. п." : "%") +
+                "</em>";
+          card.innerHTML =
+            "<span>" +
+            title +
+            "</span><b>" +
+            (current === null ? "—" : fmt(current)) +
+            "</b>" +
+            delta +
+            "<small>" +
+            (change === null ? "нет сравнения" : "к " + dateLabel(periods[i - 1])) +
+            "</small>";
+          card.onclick = () => {
+            metric = j;
+            refresh();
+          };
+          $("kpis").append(card);
+        });
+      }
+      function drawGraph(rows, i) {
+        const isMonth = mode === "monthly";
+        const { title, get } = metrics[metric];
+        $("chartTitle").textContent = title;
+        $("subtitle").textContent = isMonth
+          ? "Выбери месяц на графике для подробностей."
+          : dateLabel(month.value) + " · суммы по дате документа";
+        for (const tab of ["daily", "monthly"]) {
+          $(tab).classList.toggle("active", mode === tab);
+          $(tab).setAttribute("aria-pressed", mode === tab);
+        }
+        let points = rows.map((r) => ({ label: dateLabel(r.month), value: get(r) }));
+        if (!isMonth) {
+          const selected = data.daily.filter(
+            (r) => r.market === market.value && r.day.startsWith(month.value),
+          );
+          const n = new Date(+month.value.slice(0, 4), +month.value.slice(5), 0).getDate();
+          points = Array.from({ length: n }, (_, k) => {
+            const day = month.value + "-" + String(k + 1).padStart(2, "0");
+            const row = selected.find((r) => r.day === day) || blank;
+            return { label: String(k + 1), value: get(row) };
+          });
+        }
+        const small = $("graph").clientWidth < 500,
+          w = Math.max(266, $("graph").clientWidth),
+          h = small ? 213 : 246;
+        const left = small ? 51 : 65,
+          top = 21,
+          bottom = h - 29;
+        const vals = points.map((p) => p.value).filter((n) => n !== null);
+        const low = Math.min(0, ...vals),
+          high = Math.max(1, ...vals),
+          span = high - low;
+        const y = (n) => bottom - ((n - low) / span) * (bottom - top),
+          step = (w - left - 3) / points.length;
+        const axis = (n) => {
+          const a = metric === 1 || metric === 3 ? n : n / 100;
+          return (
+            (metric === 0 || metric === 2 ? "£" : "") +
+            (Math.abs(a) >= 1e6
+              ? number(a / 1e6, 2) + "м"
+              : Math.abs(a) >= 1000
+                ? number(a / 1000, 1) + "к"
+                : number(a, Math.abs(a) < 10 && a !== 0 ? 1 : 0)) +
+            (metric === 3 ? "%" : "")
+          );
+        };
+        let svg = '<svg role="group" aria-label="' + title + '" viewBox="0 0 ' + w + " " + h + '">';
+        for (let k = 0; k <= 4; k++) {
+          const tick = low + (span * k) / 4,
+            at = y(tick);
+          svg +=
+            '<path d="M' +
+            left +
+            " " +
+            at +
+            " H" +
+            (w - 3) +
+            '" stroke="#dce6e3" stroke-dasharray="3 4"/><text x="' +
+            (left - 6) +
+            '" y="' +
+            (at + 4) +
+            '" text-anchor="end" fill="#516668" font-size="11">' +
+            axis(tick) +
+            "</text>";
+        }
+        const focus = isMonth ? i : points.findIndex((p) => p.value === Math.max(...vals));
+        const tip = (k) => {
+          const p = points[k];
+          $("tip").textContent =
+            p.label + (isMonth ? "" : " " + dateLabel(month.value)) + "   ·   " + value(p.value);
+        };
+        tip(Math.max(0, focus));
+        points.forEach((p, k) => {
+          const x = left + (k + 0.5) * step,
+            base = y(0),
+            barWidth = step * 0.66;
+          const color = p.value < 0 ? "#ba5340" : k === focus ? "#00695d" : "#8ecfbd";
+          const rect =
+            p.value === null
+              ? ""
+              : '<rect x="' +
+                (x - barWidth / 2) +
+                '" y="' +
+                Math.min(base, y(p.value)) +
+                '" width="' +
+                barWidth +
+                '" height="' +
+                Math.abs(base - y(p.value)) +
+                '" rx="' +
+                Math.min(4, barWidth / 3) +
+                '" fill="' +
+                color +
+                '"/>';
+          const skip = isMonth ? (small ? 2 : 1) : small ? 4 : 2;
+          svg +=
+            '<g data-index="' +
+            k +
+            '" tabindex="0" role="button" class="focusable" aria-label="' +
+            p.label +
+            " " +
+            value(p.value) +
+            '">' +
+            rect +
+            '<rect class="stem" x="' +
+            (x - step / 2) +
+            '" y="' +
+            top +
+            '" width="' +
+            step +
+            '" height="' +
+            (bottom - top) +
+            '" fill="#78bfae" opacity="0"/>';
+          if (k % skip === 0)
+            svg +=
+              '<text x="' +
+              x +
+              '" y="' +
+              (h - 8) +
+              '" text-anchor="middle" fill="#516668" font-size="11">' +
+              (isMonth ? p.label.slice(0, 3) : p.label) +
+              "</text>";
+          svg += "</g>";
+        });
+        $("graph").innerHTML = svg + "</svg>";
+        for (const g of $("graph").querySelectorAll("g")) {
+          const k = +g.dataset.index;
+          g.onmouseenter = g.onfocus = () => tip(k);
+          g.onclick = () => {
+            if (isMonth) {
+              month.value = periods[k];
+              refresh();
+            } else tip(k);
+          };
+          g.onkeydown = (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              g.onclick();
+            }
+          };
+        }
+      }
+      function drawProducts() {
+        const products = data.products.filter(
+          (r) => r.market === market.value && r.month === month.value,
+        );
+        $("rankTitle").textContent = dateLabel(month.value) + " · после вычета отмен";
+        $("rank").replaceChildren();
+        if (!products.length) $("rank").textContent = "За этот месяц продаж нет.";
+        for (const row of products) {
+          const block = document.createElement("div");
+          block.className = "product";
+          block.innerHTML =
+            '<div class="pair"><span></span><b>' +
+            money(row.net) +
+            '</b></div><div class="rail"><i style="width:' +
+            (100 * row.net) / products[0].net +
+            '%"></i></div>';
+          const label = block.querySelector("span");
+          label.textContent = (row.name || row.sku).trim();
+          label.title = label.textContent + " · " + row.sku;
+          $("rank").append(block);
+        }
+      }
+      function drawCohorts() {
+        const counts = new Map(
+          data.cohorts
+            .filter((r) => r.market === market.value)
+            .map((r) => [r.cohort + r.month, r.active]),
+        );
+        let html =
+          "<table><thead><tr><th>Когорта</th><th>Клиенты</th>" +
+          periods
+            .slice(1)
+            .map((m, j) => "<th>М+" + (j + 1) + "</th>")
+            .join("") +
+          "</tr></thead><tbody>";
+        periods.forEach((start, i) => {
+          const n = counts.get(start + start) || 0;
+          html +=
+            '<tr class="' +
+            (start === month.value ? "chosen" : "") +
+            '"><th>' +
+            dateLabel(start) +
+            "</th><td>" +
+            n +
+            "</td>";
+          for (let j = 1; j < periods.length; j++) {
+            if (!n || i + j >= periods.length) {
+              html += '<td class="empty"></td>';
+              continue;
+            }
+            const active = counts.get(start + periods[i + j]) || 0;
+            const ratio = active / n,
+              opacity = Math.min(1, ratio * 2);
+            const label =
+              dateLabel(start) +
+              " → " +
+              dateLabel(periods[i + j]) +
+              " · " +
+              active +
+              " из " +
+              n +
+              " · " +
+              number(ratio * 100, 1) +
+              "%";
+            html +=
+              '<td tabindex="0" title="' +
+              label +
+              '" style="background:rgba(0,105,93,' +
+              (0.055 + 0.945 * opacity) +
+              ");color:" +
+              (opacity > 0.69 ? "white" : "#112f30") +
+              '">' +
+              number(ratio * 100, 1) +
+              "%</td>";
+          }
+          html += "</tr>";
+        });
+        $("cohort").innerHTML = html + "</tbody></table>";
+        const cells = $("cohort").querySelectorAll("td[title]");
+        for (const cell of cells)
+          cell.onmouseenter =
+            cell.onclick =
+            cell.onfocus =
+              () => ($("cohortTip").textContent = cell.title);
+        $("cohortTip").textContent = cells.length
+          ? cells[0].title
+          : "Пока нет когорт с полным месяцем наблюдения.";
+      }
+      function refresh() {
+        const i = periods.indexOf(month.value),
+          rows = series(),
+          r = rows[i];
+        drawCards(rows, i);
+        drawGraph(rows, i);
+        drawProducts();
+        drawCohorts();
+        $("annotation").textContent =
+          dateLabel(month.value) +
+          " · Продажи " +
+          money(r.gross, 2) +
+          ", отмены " +
+          money(r.credits, 2) +
+          ". Покупателей с известным ID — " +
+          number(r.buyers) +
+          "." +
+          (r.gross
+            ? " На заказы без ID пришлось " + number((r.anonymous / r.gross) * 100, 1) + "% продаж."
+            : "");
+        if (exportURL) URL.revokeObjectURL(exportURL);
+        const lines = rows.map((a) =>
+          [
+            a.market || market.value,
+            a.month,
+            (a.gross / 100).toFixed(2),
+            (a.credits / 100).toFixed(2),
+            (a.net / 100).toFixed(2),
+            a.orders,
+            a.buyers,
+          ].join(","),
+        );
+        exportURL = URL.createObjectURL(
+          new Blob(
+            [["market,month,gross_gbp,credits_gbp,net_gbp,orders,known_buyers", ...lines].join("\n")],
+            { type: "text/csv;charset=utf-8" },
+          ),
+        );
+        $("export").href = exportURL;
+      }
+      market.onchange = month.onchange = refresh;
+      for (const t of ["monthly", "daily"])
+        $(t).onclick = () => {
+          mode = t;
+          refresh();
+        };
+      window.addEventListener("resize", () => drawGraph(series(), periods.indexOf(month.value)));
+      refresh();
+    </script>
+  </body>
+</html>
